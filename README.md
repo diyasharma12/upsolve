@@ -56,6 +56,34 @@ npm run dev
 Open http://localhost:5173, type in any Codeforces handle, and hit
 **Sync from Codeforces**.
 
+## Deploying
+
+Backend on [Render](https://render.com) (free web service), frontend on
+[Vercel](https://vercel.com) (free). Both deploy straight from this GitHub repo.
+
+**Backend (Render)**
+1. New → Web Service → connect this repo → root directory `backend`.
+2. Build command: `pip install -r requirements.txt && python manage.py collectstatic --noinput`
+   Start command: `python manage.py migrate && gunicorn config.wsgi:application`
+3. Env vars: `SECRET_KEY` (generate one), `DEBUG=False`, `ALLOWED_HOSTS=.onrender.com`,
+   `CORS_ALLOWED_ORIGINS=<your Vercel URL, added after step below>`.
+4. Note the assigned URL, e.g. `https://upsolve-backend.onrender.com`.
+
+(A `render.yaml` blueprint at the repo root does steps 1-3 for you if you use
+Render's "New → Blueprint" flow instead — just update `CORS_ALLOWED_ORIGINS` in
+it once you know your Vercel URL.)
+
+**Frontend (Vercel)**
+1. New Project → import this repo → root directory `frontend` (framework: Vite).
+2. Env var: `VITE_API_BASE_URL=https://upsolve-backend.onrender.com/api` (your Render URL from above).
+3. Deploy. Then go back to the Render service and update `CORS_ALLOWED_ORIGINS`
+   to this Vercel URL, and redeploy the backend.
+
+Free-tier note: Render's free web services don't have persistent disk, so the
+SQLite database resets on cold start. That's fine here since the start command
+re-runs migrations and "Sync from Codeforces" is idempotent — a fresh sync
+just repopulates it.
+
 ## API
 
 | Endpoint | Method | Description |
